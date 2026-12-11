@@ -914,14 +914,29 @@ body{text-rendering:optimizeLegibility}
   justify-content: flex-start;
   margin-inline: auto;
   padding: 0;
-  gap: clamp(14px, 2.5vw, 38px);
+  align-items: center;
+  gap: clamp(4px, 1.4vw, 22px);
   min-height: 54px;
   scrollbar-width: thin;
 }
-.interior-page .work-filters button { padding: 15px 1px; color: #e8f2f7; font-size: .92rem; }
-.interior-page .work-filters button[aria-pressed="true"] { font-weight: 700; color: #fff; }
-.interior-page .work-filters button:hover { color: #fff; text-decoration: underline; }
-.interior-page .work-filters button::after { background: #ff985d; }
+.interior-page .work-filters button {
+  min-height: 44px;
+  padding: 0 clamp(9px, 1.1vw, 16px);
+  color: #e8f2f7;
+  font-size: .85rem;
+}
+.interior-page .work-filters button:hover { color: #fff; }
+.interior-page .work-filters button[aria-pressed="true"] {
+  color: #fff;
+  font-weight: 600;
+}
+.interior-page .work-filters button:focus-visible { outline-offset: -4px; }
+.interior-page .work-filters button::after {
+  inset-inline: clamp(9px, 1.1vw, 16px);
+  bottom: 5px;
+  height: 1px;
+  background: #ffb485;
+}
 .interior-page .works-page-content #portfolio-results {
   width: calc(100% - 2 * var(--page-gutter));
   max-width: 1440px;
@@ -938,6 +953,7 @@ body{text-rendering:optimizeLegibility}
 .interior-page .portfolio-card:focus-visible { outline-offset: 4px; }
 #project-dialog { background: #fff; border-radius: 0; }
 #project-dialog .project-detail-title h2 { font: 700 clamp(1.8rem, 4.2vw, 3.5rem)/1.04 var(--display); letter-spacing: -.04em; }
+#project-detail-title:focus { outline: none; }
 
 @media (max-width: 760px) {
   html:has(#project-dialog:modal) { overflow: hidden; }
@@ -966,12 +982,13 @@ body{text-rendering:optimizeLegibility}
   .project-detail-actions { padding-bottom: 20px; }
   .project-detail .work-frames {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: 24px;
     max-width: none;
     margin-inline: 0;
     padding: 0;
     border-radius: 0;
   }
+  .work-frames .work-photo-grid { gap: inherit; }
   .work-frames :is(figcaption, .work-text-block, .work-embed) { padding: 10px 16px; }
   .work-frames .work-link-card { margin: 8px 16px; }
   .work-frames video { display: block; }

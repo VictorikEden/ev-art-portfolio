@@ -1,11 +1,18 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const assetRelease = document.currentScript?.dataset.release;
+function siteAsset(url){
+  if(!assetRelease || typeof url !== 'string' || !/^(?:\.\/)?assets\//.test(url)) return url;
+  const [path, fragment] = url.split('#', 2);
+  return path + (path.includes('?') ? '&' : '?') + 'v=' + assetRelease +
+    (fragment === undefined ? '' : '#' + fragment);
+}
 const money=n=>'₦'+n.toLocaleString('en-NG');
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={industries:'M3 21h18M4 21V7h9v14m0-9h7v9M7 10h3m-3 4h3m-3 4h3m6-3h1m-1 3h1',whatsapp:'M21 11.5a9 9 0 0 1-13.4 7.8L3 21l1.6-4.7A9 9 0 1 1 21 11.5ZM8 7.5l1.5-.5 1.2 2.7-1.2 1a8 8 0 0 0 3.3 3.3l1-1.2 2.7 1.2-.5 1.5c-.4 1.1-3.2.8-5.7-1.7S6.9 7.9 8 7.5Z',layers:'M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87',trophy:'M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v3a4 4 0 0 0 4 4M16 5h4v3a4 4 0 0 1-4 4M12 12v7M8 21h8',calendar:'M4 5h16v16H4zM8 2v6M16 2v6M4 10h16M8 14h1M15 14h1M8 17h1M15 17h1',mail:'M3 5h18v14H3zM3 5l9 8 9-8',phone:'M5 3h4l2 5-3 2a14 14 0 0 0 6 6l2-3 5 2v4c0 3-6 3-11-2S2 3 5 3Z',pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z',target:'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l9-9M17 3h4v4',sliders:'M3 6h18M3 18h18M8 3v6M16 15v6',bag:'M5 7h14l2 15H3L5 7ZM8 8V5a4 4 0 0 1 8 0v3',linkedin:'M5 9v11M5 4v1M10 20V9h4v2c1-4 6-2 6 2v7',instagram:'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5ZM17 7h.01',facebook:'M15 3h-3a4 4 0 0 0-4 4v14M5 11h11',youtube:'M3 5h18v14H3zM10 9l5 3-5 3V9'};
 function icon(name){let extra=name==='users'?'<circle cx="9" cy="7" r="4"/>':name==='pin'?'<circle cx="12" cy="10" r="2.5"/>':name==='instagram'?'<circle cx="12" cy="12" r="4"/>':name==='eye'?'<circle cx="12" cy="12" r="3"/>':'';return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]||icons.layers}"/>${extra}</svg>`}
 function arrow(direction='right'){return `<svg class="site-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"${direction==='right'?' transform="rotate(180 12 12)"':direction==='down'?' transform="rotate(-90 12 12)"':direction==='up'?' transform="rotate(90 12 12)"':''}/></svg>`}
-const logo=()=>'<a class="logo" href="#home" aria-label="EV_ART home"><img src="assets/ev-art-logo.png" width="956" height="282" alt=""></a>';
-const headerLogo = () => '<a class="logo header-logo" href="#home" aria-label="EV_ART Creative Studio home"><img src="assets/ev-art-header.svg" width="318" height="288" alt=""><span class="header-wordmark" aria-hidden="true"><strong>EV_ART</strong><small>Creative Studio</small></span></a>';
+const logo=()=>'<a class="logo" href="#home" aria-label="EV_ART home"><img src="'+siteAsset('assets/ev-art-logo.png')+'" width="956" height="282" alt=""></a>';
+const headerLogo = () => '<a class="logo header-logo" href="#home" aria-label="EV_ART Creative Studio home"><img src="'+siteAsset('assets/ev-art-header.svg')+'" width="318" height="288" alt=""><span class="header-wordmark" aria-hidden="true"><strong>EV_ART</strong><small>Creative Studio</small></span></a>';
 const studioServices = [
   ['Brand Identity', 'Distinctive brand identities that define your brand.', 'layers', 'pricing/brand-identity'],
   ['Digital Products', 'Intuitive web and mobile experiences.', 'laptop', 'home/work-2'],
@@ -37,11 +44,11 @@ function hero(type){
         <h1${type === 'pricing' ? ' tabindex="-1"' : ''}>${title}</h1>
         <p>${description}</p>
       </div>
-      ${illustration ? `<img id="${type}-hero-art" class="interior-hero-art" src="${illustration}" width="1536" height="1024" alt="" loading="lazy" decoding="async">` : ''}
+      ${illustration ? `<img id="${type}-hero-art" class="interior-hero-art" src="${siteAsset(illustration)}" width="1536" height="1024" alt="" loading="lazy" decoding="async">` : ''}
     </div>
   </section>`;
 }
-function art(p){if(p.image){return `<div class="project-art original-art"><img src="${p.image}" alt="${safe(p.name)} — ${safe(p.type)}" width="${p.imageWidth}" height="${p.imageHeight}" loading="lazy" decoding="async"></div>`}if(p.crop){return `<div class="project-art supplied-art"><svg viewBox="${p.crop.join(' ')}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${safe(p.name)} project artwork"><image href="assets/portfolio-sheet.webp" width="451" height="2047"/></svg></div>`}let body='';const t=(s,x,y,size,color='#fff',font='Arial',weight=600)=>`<text x="${x}" y="${y}" fill="${color}" font-family="${font}" font-size="${size}" font-weight="${weight}">${s}</text>`;switch(p.art){
+function art(p){if(p.image){return `<div class="project-art original-art"><img src="${safe(siteAsset(p.image))}" alt="${safe(p.name)} — ${safe(p.type)}" width="${p.imageWidth}" height="${p.imageHeight}" loading="lazy" decoding="async"></div>`}if(p.crop){return `<div class="project-art supplied-art"><svg viewBox="${p.crop.join(' ')}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${safe(p.name)} project artwork"><image href="${siteAsset('assets/portfolio-sheet.webp')}" width="451" height="2047"/></svg></div>`}let body='';const t=(s,x,y,size,color='#fff',font='Arial',weight=600)=>`<text x="${x}" y="${y}" fill="${color}" font-family="${font}" font-size="${size}" font-weight="${weight}">${s}</text>`;switch(p.art){
 case'rave':body=`<path d="M190 88q20-60 30 2M222 70l7-12M194 66l-8-10" stroke="#ff7900" stroke-width="4" fill="none"/>${t('RAVE',75,138,65,'#07617b','Arial',400)}`;break;
 case'afro':body=`<g stroke="#172024" stroke-width="3">${Array.from({length:26},(_,i)=>`<path d="M200 14v14" transform="rotate(${i*14} 200 110)"/>`).join('')}</g><path d="m200 37 62 36v74l-62 36-62-36V73Z" fill="#f5eee0" stroke="#c68a36" stroke-width="4"/>${t('AFRO',158,106,30,'#151a1b','Arial',900)}${t('RUUM',154,139,30,'#151a1b','Arial',900)}`;break;
 case'angels':body=`<rect x="153" y="25" width="95" height="95" rx="13" fill="#138fac" transform="rotate(45 200 72)"/><rect x="191" y="43" width="18" height="52" rx="8" fill="#fff"/><path d="M180 72v15a20 20 0 0 0 40 0V72M200 107v13M184 120h32" fill="none" stroke="#fff" stroke-width="6"/>${t('Angel’s Attic',99,162,33,'#138fac','Georgia',400)}${t('P O D C A S T',143,184,13,'#138fac','Arial',400)}`;break;
@@ -65,10 +72,10 @@ function frameArt(entry, frame){
   if(frame.ref){
     const original = EV.projects.find(project=>project.id===frame.ref);
     if(!frame.alt || !original.image) return art(original);
-    return `<div class="project-art original-art"><img src="${safe(original.image)}" alt="${safe(frame.alt)}" loading="lazy" decoding="async"></div>`;
+    return `<div class="project-art original-art"><img src="${safe(siteAsset(original.image))}" alt="${safe(frame.alt)}" loading="lazy" decoding="async"></div>`;
   }
   const label = frame.alt || frame.title || entry.name;
-  return `<div class="project-art original-art"><img src="${safe(frame.image)}" alt="${safe(label)}" loading="lazy" decoding="async"></div>`;
+  return `<div class="project-art original-art"><img src="${safe(siteAsset(frame.image))}" alt="${safe(label)}" loading="lazy" decoding="async"></div>`;
 }
 
 function portfolioCard(entry){
@@ -254,7 +261,7 @@ function workBlock(entry, block){
     const tag = {paragraph:'p',heading:'h3',quote:'blockquote'}[block.layout];
     return `<${tag} class="work-text-block align-${block.align}">${safe(block.text)}</${tag}>`;
   }
-  const url = safe(block.url);
+  const url = safe(siteAsset(block.url));
   const title = safe(block.title);
   if(block.block==='embed'){
     return `<div class="work-embed">
@@ -264,7 +271,7 @@ function workBlock(entry, block){
   }
   if(block.block==='video' || block.block==='audio'){
     const tag = block.block;
-    return `<figure><${tag} controls preload="none" src="${safe(block.data || block.url)}" ${tag==='video'?'playsinline':''} aria-label="${title || tag}"></${tag}>
+    return `<figure><${tag} controls preload="none" src="${safe(siteAsset(block.data || block.url))}" ${tag==='video'?'playsinline':''} aria-label="${title || tag}"></${tag}>
       ${title || url ? `<figcaption>${title}${url ? ` · <a href="${url}" target="_blank" rel="noopener noreferrer">Open ${tag} file</a>` : ''}</figcaption>` : ''}</figure>`;
   }
   return `<a class="work-link-card" href="${url}" target="_blank" rel="noopener noreferrer">${title || (block.block==='3d'?'Open 3D viewer':'Open prototype')} ${arrow()}</a>`;
@@ -345,7 +352,7 @@ function openProject(id){
     ${entry.copy ? `<p class="work-detail-intro">${safe(entry.copy)}</p>` : ''}
     <div class="project-detail-art work-frames ${useGrid?'work-collection':''} frame-theme-${style.theme} frame-width-${style.width} frame-gap-${style.gap}">${gallery}</div>
     ${details.length ? `<dl class="work-meta">${details.map(([label,value])=>`<div><dt>${label}</dt><dd>${safe(value)}</dd></div>`).join('')}</dl>` : ''}
-    ${entry.assets?.length ? `<section class="work-assets"><h3>Project Assets</h3><ul>${entry.assets.map(asset=>`<li><a href="${safe(asset.data || asset.url)}" ${asset.data ? `download="${safe(asset.filename)}"` : 'target="_blank" rel="noopener noreferrer"'}>${safe(asset.label)} ${arrow()}</a></li>`).join('')}</ul></section>` : ''}
+    ${entry.assets?.length ? `<section class="work-assets"><h3>Project Assets</h3><ul>${entry.assets.map(asset=>`<li><a href="${safe(siteAsset(asset.data || asset.url))}" ${asset.data ? `download="${safe(asset.filename)}"` : 'target="_blank" rel="noopener noreferrer"'}>${safe(asset.label)} ${arrow()}</a></li>`).join('')}</ul></section>` : ''}
     <div class="project-detail-actions">
       ${button}
       <button type="button" class="btn btn-outline" data-share-project="${entry.id}">Copy Project Link</button>
@@ -408,7 +415,7 @@ function home(){
           <a class="btn btn-orange" href="#works">View Our Works <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <img class="home-hero-art" src="assets/hero-blueprint.png" width="1536" height="1024" alt="Geometric A in orange and silver, with technical construction lines" fetchpriority="high">
+      <img class="home-hero-art" src="${siteAsset('assets/hero-blueprint.png')}" width="1536" height="1024" alt="Geometric A in orange and silver, with technical construction lines" fetchpriority="high">
     </div>
   </section>
   <div class="container home-stats">
@@ -470,7 +477,7 @@ function pricingIllustration(id){
     'web-ui-ux': ['assets/pricing-web-ui-ux.png', 'Responsive website layouts on a laptop, phone and tablet'],
   };
   const [src, alt] = images[id];
-  return `<img class="pricing-art" src="${src}" width="1536" height="1024" alt="${alt}" decoding="async">`;
+  return `<img class="pricing-art" src="${siteAsset(src)}" width="1536" height="1024" alt="${alt}" decoding="async">`;
 }
 
 function pricing(){
@@ -1060,7 +1067,7 @@ async function renderRoute(){
       if (!$('#main').firstElementChild) $('#main').innerHTML = '<p class="container" role="status">Loading projects…</p>';
       catalogRequest = new Promise(resolve=>{
         const script = document.createElement('script');
-        script.src = 'portfolio-content.js';
+        script.src = 'portfolio-content.js' + (assetRelease ? '?v=' + assetRelease : '');
         script.onload = ()=>{
           publishedWorks = readWorksContent(globalThis.EV_WORKS_CONTENT);
           worksEntries = publishedWorks || defaultWorks;
