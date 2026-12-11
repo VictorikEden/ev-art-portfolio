@@ -5,6 +5,7 @@ const icons={industries:'M3 21h18M4 21V7h9v14m0-9h7v9M7 10h3m-3 4h3m-3 4h3m6-3h1
 function icon(name){let extra=name==='users'?'<circle cx="9" cy="7" r="4"/>':name==='pin'?'<circle cx="12" cy="10" r="2.5"/>':name==='instagram'?'<circle cx="12" cy="12" r="4"/>':name==='eye'?'<circle cx="12" cy="12" r="3"/>':'';return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]||icons.layers}"/>${extra}</svg>`}
 function arrow(direction='right'){return `<svg class="site-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"${direction==='right'?' transform="rotate(180 12 12)"':direction==='down'?' transform="rotate(-90 12 12)"':direction==='up'?' transform="rotate(90 12 12)"':''}/></svg>`}
 const logo=()=>'<a class="logo" href="#home" aria-label="EV_ART home"><img src="assets/ev-art-logo.png" width="956" height="282" alt=""></a>';
+const headerLogo = () => '<a class="logo header-logo" href="#home" aria-label="EV_ART Creative Studio home"><img src="assets/ev-art-header.svg" width="318" height="288" alt=""><span class="header-wordmark" aria-hidden="true"><strong>EV_ART</strong><small>Creative Studio</small></span></a>';
 const studioServices = [
   ['Brand Identity', 'Distinctive brand identities that define your brand.', 'layers', 'pricing/brand-identity'],
   ['Digital Products', 'Intuitive web and mobile experiences.', 'laptop', 'home/work-2'],
@@ -174,12 +175,7 @@ function queueHomeScroll(){
 
 function homeWorks(){
   return `<section class="home-works home-carousel-section" id="work" aria-labelledby="home-works-title">
-    <div class="home-works-header"><div class="container">
-      <div class="carousel-heading"><h2 id="home-works-title" class="drafting-label">Featured Works</h2><p>A glimpse of our work across branding, digital products and creative design.</p></div>
-      <div class="home-works-actions">
-        <a id="home-see-more" href="#works">View All Projects</a>
-      </div>
-    </div></div>
+    <h2 class="sr-only" id="home-works-title">Featured Works</h2>
     <div class="home-carousel" role="region" aria-roledescription="carousel" aria-label="Project previews" tabindex="0">
       <div class="home-carousel-viewport" id="home-carousel-track" data-carousel-filter="${homeWorkFilter}">${carouselCards()}</div>
     </div>
@@ -279,6 +275,38 @@ function projectLink(id){
   return `#works${inFilter ? '/' + workFilter : ''}/project/${id}`;
 }
 
+function projectToolbar(entry){
+  const url = new URL(projectLink(entry.id), location.href).href;
+  const encodedUrl = encodeURIComponent(url);
+  return `<aside class="project-toolbar" id="project-actions" aria-label="Project actions">
+    <button class="project-tool detail-close" type="button"><span>${icon('close')}</span>Close</button>
+    <div class="project-share-control">
+      <button class="project-tool" type="button" data-native-share aria-controls="project-share-options" aria-expanded="false"><span>${icon('share')}</span>Share</button>
+      <div class="project-share-options" id="project-share-options" hidden>
+        <a href="https://wa.me/?text=${encodedUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="mailto:?subject=${encodeURIComponent(entry.name)}&amp;body=${encodedUrl}">Email</a>
+      </div>
+    </div>
+    <button class="project-tool" type="button" data-share-project="${entry.id}"><span>${icon('link')}</span>Copy Link</button>
+    <button class="project-tool" type="button" data-project-top><span>${arrow('up')}</span>Back to Top</button>
+    <hr>
+    <a class="project-tool" href="#contact" data-project-enquiry="${entry.id}"><span>${icon('layers')}</span>Get Similar</a>
+    <a class="project-tool project-tool-primary" href="#contact"><span>${icon('launch')}</span>Start a Project</a>
+    <div class="project-tool-feedback">
+      <input class="project-share-field" type="url" aria-label="Project link" readonly hidden>
+      <p class="project-share-status" role="status"></p>
+    </div>
+  </aside>`;
+}
+
+Object.assign(icons, {
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  close: 'm6 6 12 12M18 6 6 18',
+  share: 'M14.5 7.5 9.5 10.5m0 3 5 3M9.5 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20.5 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  link: 'm10 13 4-4m-1-3 2-2a4 4 0 0 1 6 6l-2 2M11 18l-2 2a4 4 0 0 1-6-6l2-2',
+  launch: 'M6 18 18 6M10 6h8v8',
+});
+
 function openProject(id){
   const entry = resolveWorksEntry(id);
   if(!entry) return;
@@ -305,7 +333,10 @@ function openProject(id){
       </div>` : '';
   $('#project-content').innerHTML = `<article class="project-detail">
     <div class="project-detail-top"><span>EV_ART / ${worksCategories[entry.category]}</span>
-      <button type="button" class="detail-close" aria-label="Close project">Close</button>
+      <div class="project-header-actions">
+        <button type="button" class="detail-close" aria-label="Close project">Close</button>
+        <button type="button" class="project-menu-toggle" aria-label="Open project actions" aria-controls="project-actions" aria-expanded="false">${icon('menu')}</button>
+      </div>
     </div>
     <div class="project-detail-title">
       <div><span class="eyebrow">${collection ? 'COLLECTION' : 'PROJECT OVERVIEW'}</span>
@@ -322,7 +353,7 @@ function openProject(id){
     </div>
     <input class="project-share-field" type="url" aria-label="Project link" readonly hidden>
     <p class="project-share-status" role="status"></p>
-  </article>`;
+  </article>${projectToolbar(entry)}`;
   if(!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   $(`#${heading}`)?.focus?.({preventScroll:true});
@@ -374,7 +405,7 @@ function home(){
         <h1><span class="hero-title-line">Ideas into</span><em class="hero-title-line">Great Brands</em></h1>
         <p>We help businesses build distinctive brands, create meaningful experiences and tell their stories with purpose.</p>
         <div class="home-hero-actions">
-          <a class="btn btn-orange" href="#home/work">View Our Works <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-orange" href="#works">View Our Works <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <img class="home-hero-art" src="assets/hero-blueprint.png" width="1536" height="1024" alt="Geometric A in orange and silver, with technical construction lines" fetchpriority="high">
@@ -446,13 +477,13 @@ function pricing(){
   return `<div class="pricing-catalog" id="pricing-section-title" tabindex="-1">
     ${pricingCategories.map(({id,title,description,enquiry})=>`<section class="pricing-service" aria-labelledby="service-${id}">
       <div class="pricing-service-copy"><h2 id="service-${id}">${title}</h2><p>${description}</p>
-        <a class="btn pricing-service-button ${enquiry ? 'pricing-service-quote' : 'btn-orange'}" href="#${enquiry ? 'contact' : 'pricing'}/${id}" aria-label="${enquiry ? 'Request a quote for' : 'View packages for'} ${title}">${enquiry ? 'Request a Quote' : 'View Packages'} ${arrow()}</a></div>
+        <a class="btn btn-orange pricing-service-button" href="#${enquiry ? 'contact' : 'pricing'}/${id}" aria-label="${enquiry ? 'Request a quote for' : 'View packages for'} ${title}">${enquiry ? 'Request a Quote' : 'View Packages'} ${arrow()}</a></div>
       ${pricingIllustration(id)}
     </section>`).join('')}
   </div>`;
 }
 
-function brandPricing(){return `<div class="section-heading"><h2 id="pricing-section-title" tabindex="-1">Brand &amp; Identity</h2><p>Choose a package that fits your brand goals, or customize one to suit your exact needs.</p></div><div class="pricing-grid">${EV.plans.map((p,i)=>`<article class="price-card ${p.popular?'popular':''} reveal">${p.popular?'<span class="popular-tag">MOST POPULAR</span>':''}<h3 class="serif">${p.name}<br>${p.line}</h3><div class="serif price">${advertisedPrice(p)}</div><ul>${p.items.map(v=>`<li>${v}</li>`).join('')}</ul><div class="price-actions"><button class="btn btn-orange" data-plan="${i}">Select Package ${arrow()}</button><button class="btn btn-outline" data-custom="${i}">${hasPlanDraft(i) ? "Resume Customization" : "Customize Package"}</button>${hasPlanDraft(i) ? `<button class="text-link" data-restart-plan="${i}">Start over</button>` : ""}</div></article>`).join('')}</div><div class="custom-banner">${icon('sliders')}<div><h3 class="serif">Want something specific?</h3><p>Click "Customize Package" on any plan to choose your exact deliverables and get a tailored package for your brand.</p></div></div>`}
+function brandPricing(){return `<div class="section-heading"><h2 id="pricing-section-title" tabindex="-1">Brand &amp; Identity</h2><p>Choose a package that aligns with your brand goals, or customize one to suit your specific needs. The deliverables and prices listed are exclusive to our branding packages. Individual deliverables requested as standalone services are priced separately based on their scope and requirements.</p></div><div class="pricing-grid">${EV.plans.map((p,i)=>`<article class="price-card ${p.popular?'popular':''} reveal">${p.popular?'<span class="popular-tag">MOST POPULAR</span>':''}<h3 class="serif">${p.name}<br>${p.line}</h3><div class="serif price">${advertisedPrice(p)}</div><ul>${p.items.map(v=>`<li>${v}</li>`).join('')}</ul><div class="price-actions"><button class="btn btn-orange" data-plan="${i}">Select Package ${arrow()}</button><button class="btn btn-outline" data-custom="${i}">${hasPlanDraft(i) ? "Resume Customization" : "Customize Package"}</button>${hasPlanDraft(i) ? `<button class="text-link" data-restart-plan="${i}">Start over</button>` : ""}</div></article>`).join('')}</div><div class="custom-banner">${icon('sliders')}<div><h3 class="serif">Want something specific?</h3><p>Click "Customize Package" on any plan to choose your exact deliverables and get a tailored package for your brand.</p></div></div>`}
 
 function pricingDetail(){
   return `<section class="section pricing-detail"><div class="container">
@@ -482,13 +513,21 @@ try {
 } catch {}
 
 let planDrafts = {};
-try { planDrafts = JSON.parse(localStorage.getItem('ev-art-plan-drafts') || '{}') || {}; } catch {}
+try {
+  const savedDrafts = localStorage.getItem('ev-art-plan-drafts');
+  if (savedDrafts) planDrafts = JSON.parse(savedDrafts) || {};
+  else if (starterPlan) planDrafts[EV.plans.indexOf(starterPlan)] = [...selection];
+} catch {}
 function hasPlanDraft(index){
-  return Array.isArray(planDrafts[index]) || starterPlan === EV.plans[index];
+  return Array.isArray(planDrafts[index]);
 }
-function persist(){
+function persist(saveDraft = true){
+  if (starterPlan) {
+    const index = EV.plans.indexOf(starterPlan);
+    if (saveDraft) planDrafts[index] = [...selection];
+    else delete planDrafts[index];
+  }
   try {
-    if (starterPlan) planDrafts[EV.plans.indexOf(starterPlan)] = [...selection];
     localStorage.setItem('ev-art-plan-drafts', JSON.stringify(planDrafts));
     localStorage.setItem('ev-art-selection', JSON.stringify({
       ids: [...selection], plan: EV.plans.indexOf(starterPlan), catalogVersion: 2
@@ -496,8 +535,20 @@ function persist(){
   } catch {}
 }
 
-function openCustomizer(index, reset = false){
+function clearAddedDeliverables(){
+  const included = starterPlan?.selected ?? [];
+  selection = new Set(included.filter(id => selection.has(id)));
+  persist(false);
+}
+
+function clearCustomization(){
+  if (starterPlan) delete planDrafts[EV.plans.indexOf(starterPlan)];
+  selection.clear();
+  starterPlan = null;
   persist();
+}
+
+function openCustomizer(index, reset = false){
   starterPlan = EV.plans[index];
   selection = new Set(!reset && Array.isArray(planDrafts[index]) ? planDrafts[index].filter(id=>allItems.some(item=>item.id===id)) : starterPlan.selected);
   persist();
@@ -548,9 +599,10 @@ Please share the next steps, timeline and final quotation.`, 'Brand Identity', s
 
 function requestSelection(){
   const {items, plan, included, added, removed, total} = selectedQuote();
+  if (!items.length) return;
   if (plan) {
     requestPlan(plan);
-  } else if (items.length) {
+  } else {
     storeEnquiry(`I'd like a quotation for a custom package:
 
 ${items.map(item => '• ' + item.name + ' - ' + (included.has(item.id) ? 'Included' : money(item.price))).join('\n')}
@@ -568,6 +620,7 @@ Please confirm the scope, timeline and final quotation.`, 'Custom Package', {
       custom: true,
     });
   }
+  clearCustomization();
 }
 
 function customize(backRoute){return `<div class="container"><div class="custom-intro"><a class="back back-packages" href="#${backRoute}">${arrow('left')}<span>${backRoute === 'pricing' ? 'All Services' : 'Back to Service'}</span></a><h2 id="pricing-section-title" tabindex="-1">Customize Your Package</h2><p>Choose deliverables to estimate your branding package. Standalone Social Media Design and Web &amp; UI/UX projects are quoted separately.</p></div><div class="customizer"><section class="panel" aria-label="Available deliverables"><div class="search-bar"><input id="deliverable-search" type="search" placeholder="Search deliverables…" aria-label="Search deliverables" value="${safe(search)}"><select id="category-filter" aria-label="Filter by category"><option value="all">All Categories</option>${EV.groups.map((g,i)=>`<option value="${i}" ${group===String(i)?'selected':''}>${g.name}</option>`).join('')}</select></div><div id="deliverable-list" class="deliverable-list"></div></section><section class="panel" aria-label="Selected deliverables"><div class="selected-header">${icon('bag')}<h3 class="serif">Selected Deliverables</h3><span class="pill" id="selected-count"></span></div>${starterPlanNote()}<div id="selected-items"></div><div id="quote-adjustments"></div><div class="total"><span class="serif" id="quote-label">Custom Estimate</span><strong class="serif" id="total-price" role="status" aria-live="polite"></strong></div><div class="selected-actions"><button class="btn btn-outline" id="clear-selection">Clear Selection</button><button class="btn btn-orange" id="request-package">Request This Package</button></div><p class="quote-note">Final scope is confirmed before work begins.</p></section></div></div>`}
@@ -584,7 +637,7 @@ function renderDeliverables(){
   $('#deliverable-list').innerHTML = categories || '<p class="empty">No deliverables match your search.</p>';
 }
 function renderSelected(){
-  const {items, plan, included, additions, deductions, adjustedPrice, total} = selectedQuote();
+  const {items, plan, included, added, additions, deductions, adjustedPrice, total} = selectedQuote();
   $('#selected-count').textContent = items.length + (items.length === 1 ? ' item' : ' items');
   $('#selected-items').innerHTML = items.map(item => `<div class="selected-row"><div><strong>${item.name}</strong><small>${item.group}</small></div><span class="amount">${included.has(item.id) ? 'Included' : money(item.price)}</span><button class="remove" data-remove="${item.id}" aria-label="Remove ${item.name}">x</button></div>`).join('') ||
     '<p class="empty">Select a deliverable to start building your package.</p>';
@@ -597,7 +650,7 @@ function renderSelected(){
   $('#quote-label').textContent = plan ? 'Package Price' : 'Custom Estimate';
   $('#total-price').textContent = total;
   $('#request-package').disabled = !items.length;
-  $('#clear-selection').disabled = !items.length && !starterPlan;
+  $('#clear-selection').disabled = !added.length && !hasPlanDraft(EV.plans.indexOf(starterPlan));
 }
 
 function removeDeliverable(id, button){
@@ -782,7 +835,7 @@ if(isPricingRoute(page) && isPricingRoute(currentPage) && $('#pricing-content'))
   renderPricingSection(page, sub, viewChanged);
   return;
 }
-window.cancelAnimationFrame?.(homeScrollFrame);homeScrollOffset=0;homeManualUntil=0;currentPage=page;const valid=['home','pricing','customize','contact','privacy','terms','work','works'].includes(page)?page:'home';$('#header').classList.add('site-header');$('#main').classList.toggle('interior-page',valid!=='home');$('#header').classList.toggle('works-header',valid==='work'||valid==='works');$('#header').innerHTML=`<nav class="container nav" aria-label="Main navigation">${logo()}<div class="nav-links" id="nav-links">${[['home','Home'],['works','Works'],['pricing','Package & Pricing'],['contact','Contact']].map(([p,n])=>`<a href="#${p}" class="${(valid===p||valid==='customize'&&p==='pricing'||valid==='work'&&p==='works')?'active':''}" ${(valid===p||valid==='customize'&&p==='pricing'||valid==='work'&&p==='works')?'aria-current="page"':''}>${n}</a>`).join('')}</div><a class="btn btn-orange nav-project" href="#contact">Start a Project <span aria-hidden="true">↗</span></a><button class="menu-toggle" aria-label="Open navigation" aria-controls="nav-links" aria-expanded="false">☰</button></nav>`;$('#main').innerHTML=valid==='home'?home():isPricingRoute(valid)?hero('pricing')+'<div id="pricing-content"></div>':valid==='contact'?contact(contactService):(valid==='work'||valid==='works')?workPage():legal(valid);$('#footer').innerHTML=footer();document.title=(valid==='home'?'Ideas into great brands':({pricing:'Packages & Pricing',customize:'Packages & Pricing',contact:'Contact',work:'Our Work',works:'Our Works',privacy:'Privacy Policy',terms:'Terms of Service'}[valid]))+' — EV_ART';if(isPricingRoute(valid))renderPricingSection(valid, sub, true);if(worksRoute){applyWorkRoute(filterSegment);syncProjectRoute(project);}if(valid==='home'){applyHomeWorkRoute(sub);renderHomeCarousel();animateHomeStats();}if(!isPricingRoute(valid))window.scrollTo(0,0);if(valid==='contact')revealPackageSummary();if(contactService){$('#contact-form').scrollIntoView({block:'start',behavior:'instant'});$('#full-name').focus({preventScroll:true});}if(valid==='home'&&sub)requestAnimationFrame(()=>document.getElementById(sub.startsWith('work')?'work':sub)?.scrollIntoView());}
+window.cancelAnimationFrame?.(homeScrollFrame);homeScrollOffset=0;homeManualUntil=0;currentPage=page;const valid=['home','pricing','customize','contact','privacy','terms','work','works'].includes(page)?page:'home';$('#header').classList.add('site-header');$('#main').classList.toggle('interior-page',valid!=='home');$('#header').classList.toggle('works-header',valid==='work'||valid==='works');renderNavigation(valid);$('#main').innerHTML=valid==='home'?home():isPricingRoute(valid)?hero('pricing')+'<div id="pricing-content"></div>':valid==='contact'?contact(contactService):(valid==='work'||valid==='works')?workPage():legal(valid);$('#footer').innerHTML=footer();document.title=(valid==='home'?'Ideas into great brands':({pricing:'Packages & Pricing',customize:'Packages & Pricing',contact:'Contact',work:'Our Work',works:'Our Works',privacy:'Privacy Policy',terms:'Terms of Service'}[valid]))+' — EV_ART';if(isPricingRoute(valid))renderPricingSection(valid, sub, true);if(worksRoute){applyWorkRoute(filterSegment);syncProjectRoute(project);}if(valid==='home'){applyHomeWorkRoute(sub);renderHomeCarousel();animateHomeStats();}if(!isPricingRoute(valid))window.scrollTo(0,0);if(valid==='contact')revealPackageSummary();if(contactService){$('#contact-form').scrollIntoView({block:'start',behavior:'instant'});$('#full-name').focus({preventScroll:true});}if(valid==='home'&&sub)requestAnimationFrame(()=>document.getElementById(sub.startsWith('work')?'work':sub)?.scrollIntoView());}
 function toast(s){$('.toast').textContent=s;$('.toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('.toast').classList.remove('show'),4500)}
 function prefillEnquiry(text, type, packageSummary = null){
   pendingEnquiry = {...pendingEnquiry, separateNotes:true, type, prefill:text, packageSummary};
@@ -795,32 +848,66 @@ function storeEnquiry(text, type, packageSummary = null){
   if(location.hash === '#contact') render();
   else location.hash = 'contact';
 }
-function setMobileMenuOpen(toggle, open){
+function renderNavigation(page){
+  const header = $('#header');
+  const activePage = {work:'works', customize:'pricing'}[page] || page;
+  if (!header.firstElementChild) {
+    const links = [['home','Home'],['works','Works'],['pricing','Package & Pricing'],['contact','Contact']];
+    header.innerHTML = `<nav class="container nav" aria-label="Main navigation">${headerLogo()}
+      <button type="button" class="menu-toggle" aria-label="Open navigation" aria-controls="nav-links" aria-expanded="false">${icon('menu')}</button>
+      <div class="nav-links" id="nav-links">
+        ${links.map(([route,label]) => `<a href="#${route}" data-nav-page="${route}">${label}</a>`).join('')}
+        <a class="btn nav-project nav-project-mobile" href="#contact">Start a Project</a>
+      </div>
+      <a class="btn btn-orange nav-project nav-project-desktop" href="#contact">Start a Project</a>
+    </nav>`;
+  }
+  const toggle = $('.menu-toggle');
+  if (toggle.getAttribute('aria-expanded') === 'true') setMenuOpen(toggle, false);
+  for (const link of $$('[data-nav-page]')) {
+    const active = link.dataset.navPage === activePage;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+function setMenuOpen(toggle, open){
+  const project = toggle.classList.contains('project-menu-toggle');
+  const panel = document.getElementById(toggle.getAttribute('aria-controls'));
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-  $('#nav-links').classList.toggle('open', open);
+  toggle.setAttribute('aria-label', `${open ? 'Close' : 'Open'} ${project ? 'project actions' : 'navigation'}`);
+  panel.classList.toggle('open', open);
+  if (open && project) panel.querySelector('button').focus({preventScroll:true});
+  if (!open && panel.contains(document.activeElement)) toggle.focus({preventScroll:true});
 }
 
 document.addEventListener('click', event => {
-  const toggle = $('.menu-toggle');
-  if (!toggle) return;
-  const open = toggle.getAttribute('aria-expanded') === 'true';
-  if (toggle.contains(event.target)) {
-    setMobileMenuOpen(toggle, !open);
-  } else if (open && (!event.target.closest('#nav-links') || event.target.closest('#nav-links a'))) {
-    setMobileMenuOpen(toggle, false);
+  const button = event.target.closest('.menu-toggle, .project-menu-toggle');
+  if (button) {
+    setMenuOpen(button, button.getAttribute('aria-expanded') !== 'true');
+    return;
+  }
+  const navToggle = $('.menu-toggle[aria-expanded="true"]');
+  if (navToggle && (!event.target.closest('#nav-links') || event.target.closest('#nav-links a'))) {
+    setMenuOpen(navToggle, false);
+  }
+  const projectToggle = $('.project-menu-toggle[aria-expanded="true"]');
+  if (projectToggle && (!event.target.closest('#project-actions') || event.target.closest('[data-project-top]'))) {
+    setMenuOpen(projectToggle, false);
   }
 });
 
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
-  const toggle = $('.menu-toggle[aria-expanded="true"]');
-  if (!toggle) return;
-  setMobileMenuOpen(toggle, false);
+  const toggle = $('.project-menu-toggle[aria-expanded="true"], .menu-toggle[aria-expanded="true"]');
+  if (!toggle || !toggle.getClientRects().length) return;
+  event.preventDefault();
+  setMenuOpen(toggle, false);
   toggle.focus();
 });
 
-document.addEventListener('click',e=>{if(e.target.closest('.home-carousel')&&Date.now()<homeSuppressClick){e.preventDefault();return}const homeFilter=e.target.closest('[data-home-filter]');if(homeFilter){homeWorkFilter=homeFilter.dataset.homeFilter;homeWorkIndex=0;renderHomeCarousel();}const filter=e.target.closest('[data-work-filter]');if(filter){const id=filter.dataset.workFilter;location.hash=id==='all'?'works':'works/'+id;applyWorkRoute(id,false);window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}const startProject=e.target.closest('.nav-project');if(startProject&&currentPage==='contact'){e.preventDefault();document.getElementById('contact-form')?.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});document.getElementById('full-name')?.focus({preventScroll:true});}const project=e.target.closest('[data-project]');if(project)openProject(project.dataset.project);const browse=e.target.closest('[data-browse-project]');if(browse)openProject(browse.dataset.browseProject);const enquiry=e.target.closest('[data-project-enquiry]');if(enquiry){e.preventDefault();const p=resolveWorksEntry(enquiry.dataset.projectEnquiry);$('#project-dialog').close();storeEnquiry(`I'm interested in a project similar to ${p.name} (${p.type}).\n\nPlease share the next steps and a quotation.`,portfolioEnquiryTypes[p.category]);}if(e.target.closest('.dialog-close')||e.target.closest('.detail-close'))$('#project-dialog').close();if(e.target===$('#project-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}const restart=e.target.closest('[data-restart-plan]');if(restart && window.confirm('Start this package again with its original deliverables?'))openCustomizer(Number(restart.dataset.restartPlan),true);const custom=e.target.closest('[data-custom]');if(custom)openCustomizer(Number(custom.dataset.custom));const plan=e.target.closest('[data-plan]');if(plan)requestPlan(EV.plans[Number(plan.dataset.plan)]);const remove=e.target.closest('[data-remove]');if(remove)removeDeliverable(remove.dataset.remove,remove);if(e.target.closest('#clear-selection')){if(starterPlan)delete planDrafts[EV.plans.indexOf(starterPlan)];selection.clear();starterPlan=null;persist();renderPricingSection('customize', currentPricingSub);$('#deliverable-search')?.focus?.();}if(e.target.closest('#request-package'))requestSelection();});
+document.addEventListener('click',e=>{if(e.target.closest('.home-carousel')&&Date.now()<homeSuppressClick){e.preventDefault();return}const homeFilter=e.target.closest('[data-home-filter]');if(homeFilter){homeWorkFilter=homeFilter.dataset.homeFilter;homeWorkIndex=0;renderHomeCarousel();}const filter=e.target.closest('[data-work-filter]');if(filter){const id=filter.dataset.workFilter;location.hash=id==='all'?'works':'works/'+id;applyWorkRoute(id,false);window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}const startProject=e.target.closest('.nav-project');if(startProject&&currentPage==='contact'){e.preventDefault();document.getElementById('contact-form')?.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});document.getElementById('full-name')?.focus({preventScroll:true});}const project=e.target.closest('[data-project]');if(project)openProject(project.dataset.project);const browse=e.target.closest('[data-browse-project]');if(browse)openProject(browse.dataset.browseProject);const enquiry=e.target.closest('[data-project-enquiry]');if(enquiry){e.preventDefault();const p=resolveWorksEntry(enquiry.dataset.projectEnquiry);$('#project-dialog').close();storeEnquiry(`I'm interested in a project similar to ${p.name} (${p.type}).\n\nPlease share the next steps and a quotation.`,portfolioEnquiryTypes[p.category]);}if(e.target.closest('.dialog-close')||e.target.closest('.detail-close'))$('#project-dialog').close();if(e.target===$('#project-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}const restart=e.target.closest('[data-restart-plan]');if(restart && window.confirm('Start this package again with its original deliverables?'))openCustomizer(Number(restart.dataset.restartPlan),true);const custom=e.target.closest('[data-custom]');if(custom)openCustomizer(Number(custom.dataset.custom));const plan=e.target.closest('[data-plan]');if(plan)requestPlan(EV.plans[Number(plan.dataset.plan)]);const remove=e.target.closest('[data-remove]');if(remove)removeDeliverable(remove.dataset.remove,remove);if(e.target.closest('#clear-selection')){clearAddedDeliverables();renderPricingSection('customize', currentPricingSub);$('#deliverable-search')?.focus?.();}if(e.target.closest('#request-package'))requestSelection();});
 document.addEventListener('change',e=>{if(e.target.matches('[data-item]')){const id=e.target.dataset.item;e.target.checked?selection.add(id):selection.delete(id);persist();renderSelected()}if(e.target.id==='category-filter'){group=e.target.value;renderDeliverables()}});
 document.addEventListener('input',e=>{if(e.target.id==='deliverable-search'){search=e.target.value;renderDeliverables()}});
 function enquiryChannels(body, project){
@@ -879,15 +966,44 @@ document.addEventListener('input', updateEnquiryDraft);
 document.addEventListener('change', updateEnquiryDraft);
 
 document.addEventListener('click', async event => {
+  const dialog = $('#project-dialog');
+  if (event.target.closest('[data-project-top]')) {
+    $('#project-detail-title').focus({preventScroll:true});
+    dialog.scrollTo({top:0, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  }
+  const nativeShare = event.target.closest('[data-native-share]');
+  if (nativeShare) {
+    const options = $('#project-share-options');
+    if (!options.hidden) {
+      options.hidden = true;
+      nativeShare.setAttribute('aria-expanded','false');
+      return;
+    }
+    if (navigator.share) {
+      const url = new URL(projectLink(dialog.dataset.projectId), location.href).href;
+      try {
+        await navigator.share({title:$('#project-detail-title').textContent, url});
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    if (!nativeShare.isConnected || !dialog.open) return;
+    options.hidden = false;
+    nativeShare.setAttribute('aria-expanded','true');
+  }
   const share = event.target.closest('[data-share-project]');
   if (share) {
     const url = new URL(projectLink(share.dataset.shareProject), location.href).href;
-    const status = $('.project-share-status');
+    const scope = share.closest('.project-toolbar, .project-detail');
+    const status = scope.querySelector('.project-share-status');
     try {
       await navigator.clipboard.writeText(url);
+      scope.querySelector('.project-share-field').hidden = true;
       status.textContent = 'Project link copied.';
     } catch {
-      const field = $('.project-share-field');
+      if (!share.isConnected || !dialog.open) return;
+      const field = scope.querySelector('.project-share-field');
       field.value = url;
       field.hidden = false;
       field.focus();
