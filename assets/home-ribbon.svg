@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 660" fill="none">
+  <defs>
+    <linearGradient id="outer" x1="1190" y1="75" x2="1280" y2="525" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#644233"/><stop offset=".23" stop-color="#252a2c"/><stop offset=".52" stop-color="#101618"/><stop offset="1" stop-color="#090f11" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="1470" y1="85" x2="1050" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#060909"/><stop offset=".38" stop-color="#141819"/><stop offset=".54" stop-color="#3e2519"/><stop offset=".72" stop-color="#0a1012"/><stop offset="1" stop-color="#111719"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="709" y1="540" x2="1395" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff6708" stop-opacity="0"/><stop offset=".18" stop-color="#ff6a12"/><stop offset=".32" stop-color="#e2f0f6"/><stop offset=".52" stop-color="#859ea8" stop-opacity=".67"/><stop offset=".74" stop-color="#ff6c10" stop-opacity=".4"/><stop offset="1" stop-color="#ffbb73"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="688" y1="572" x2="1530" y2="163" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff6808" stop-opacity="0"/><stop offset=".14" stop-color="#ff7900"/><stop offset=".21" stop-color="#ffe5a9"/><stop offset=".33" stop-color="#63290c"/><stop offset=".58" stop-color="#ff7106"/><stop offset=".72" stop-color="#fff0b7"/><stop offset=".89" stop-color="#ff7508"/><stop offset="1" stop-color="#ff7508" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="silver">
+      <stop stop-color="#c9e4ef" stop-opacity=".75"/><stop offset=".42" stop-color="#7c99a3" stop-opacity=".35"/><stop offset="1" stop-color="#263238" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amber">
+      <stop stop-color="#ffb366" stop-opacity=".8"/><stop offset=".25" stop-color="#df6827" stop-opacity=".6"/><stop offset="1" stop-color="#e85f14" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="bloom"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="haze"><feGaussianBlur stdDeviation="27"/></filter>
+    <clipPath id="outer-mask"><path d="M646 640C847 486 862 255 1109 130c222-113 413-90 436 60 20 131-76 254-246 354L993 660Z"/></clipPath>
+  </defs>
+  <path d="M646 640C847 486 862 255 1109 130c222-113 413-90 436 60 20 131-76 254-246 354L993 660Z" fill="url(#outer)"/>
+  <g clip-path="url(#outer-mask)">
+    <ellipse cx="894" cy="359" rx="175" ry="58" transform="rotate(-49 894 359)" fill="url(#silver)"/>
+    <ellipse cx="1380" cy="91" rx="170" ry="101" fill="url(#amber)"/>
+  </g>
+  <path d="M646 640C847 486 862 255 1109 130c222-113 413-90 436 60" stroke="url(#sweep)" stroke-width="2"/>
+  <path d="M647 645c145-177 265-290 478-335 140-30 199-134 270-228 96 3 144 50 151 126 14 173-162 314-381 406l-73 46Z" fill="url(#inner)"/>
+  <path d="M647 645c145-177 265-290 478-335 140-30 199-134 270-228" stroke="url(#flame)" stroke-opacity=".64" stroke-width="1.5"/>
+  <path d="M589 655c124-60 172-152 280-235 167-128 385-55 661-251" stroke="url(#flame)" stroke-width="41" opacity=".49" filter="url(#haze)"/>
+  <path d="M589 655c124-60 172-152 280-235 167-128 385-55 661-251" stroke="url(#flame)" stroke-width="15" opacity=".86" filter="url(#bloom)"/>
+  <path d="M589 655c124-60 172-152 280-235 167-128 385-55 661-251" stroke="url(#flame)" stroke-width="2.3"/>
+</svg>
